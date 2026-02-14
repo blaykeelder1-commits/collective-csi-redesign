@@ -90,10 +90,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Drag to scroll
   let isDragging = false;
+  let wasDragged = false;
   let startX, scrollLeft;
 
   galleryTrack.addEventListener('mousedown', (e) => {
     isDragging = true;
+    wasDragged = false;
     startX = e.pageX - galleryTrack.offsetLeft;
     scrollLeft = galleryTrack.scrollLeft;
     galleryTrack.style.scrollBehavior = 'auto';
@@ -105,6 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
   galleryTrack.addEventListener('mousemove', (e) => {
     if (!isDragging) return;
     e.preventDefault();
+    wasDragged = true;
     const x = e.pageX - galleryTrack.offsetLeft;
     const walk = (x - startX) * 1.5;
     galleryTrack.scrollLeft = scrollLeft - walk;
@@ -148,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
   galleryItems.forEach(item => {
     item.addEventListener('click', (e) => {
       // Don't open lightbox if user was dragging
-      if (isDragging) return;
+      if (wasDragged) { wasDragged = false; return; }
       const visible = getVisibleItems();
       const idx = visible.indexOf(item);
       openLightbox(idx >= 0 ? idx : 0);
@@ -283,9 +286,19 @@ document.addEventListener('DOMContentLoaded', () => {
   function addMessage(text, type) {
     const msg = document.createElement('div');
     msg.className = `chat-message ${type}`;
-    msg.innerHTML = `<div class="chat-bubble">${text}</div>`;
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble';
     if (type === 'bot') {
-      msg.innerHTML += '<span class="chat-time">Brandon Berry, Owner</span>';
+      bubble.innerHTML = text; // Bot responses are our own trusted strings
+    } else {
+      bubble.textContent = text; // User input — escape HTML
+    }
+    msg.appendChild(bubble);
+    if (type === 'bot') {
+      const time = document.createElement('span');
+      time.className = 'chat-time';
+      time.textContent = 'Brandon Berry, Owner';
+      msg.appendChild(time);
     }
     chatBody.appendChild(msg);
     chatBody.scrollTop = chatBody.scrollHeight;

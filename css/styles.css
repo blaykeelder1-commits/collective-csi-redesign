@@ -469,6 +469,7 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
 .gallery-carousel-wrapper {
   position: relative;
   margin: 0 -20px;
+  overflow: hidden;
 }
 
 .gallery-track {
